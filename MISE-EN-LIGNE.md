@@ -1,84 +1,56 @@
 # Mise en ligne de la salle de projection Anatole
 
-C'est la même méthode que pour BLYND : GitHub garde le code, Cloudflare l'héberge et se met à jour tout seul à chaque dépôt. Compte environ 20 minutes. L'adresse finale sera du type `https://anatole-projection.pages.dev` : pas besoin de nom de domaine.
+GitHub garde le code, Cloudflare l'héberge et se met à jour tout seul à chaque dépôt. Le projet est un **Worker** : c'est ce que Cloudflare propose aujourd'hui avec « Create application > From Git repository ». L'adresse finale sera du type `https://anatole-projection.<ton-sous-domaine>.workers.dev` : pas besoin de nom de domaine.
 
-Tu peux réutiliser ton compte Cloudflare et ton compte GitHub actuels, ou ceux d'Anatole Studio si vous en avez.
+La base D1 `anatole-projection` et le stockage R2 `anatole-videos` doivent déjà exister dans ton compte Cloudflare (Storage & databases).
 
 ---
 
 ## 1. Mettre le code sur GitHub
 
-1. Sur GitHub, clique sur **+** en haut à droite, puis **New repository**.
-2. Nom : `anatole-projection`. Choisis **Private**, puis clique sur **Create repository**.
-3. Sur la page du dépôt vide, clique sur le lien **uploading an existing file**.
-4. Dézippe `anatole-projection.zip`, ouvre le dossier, sélectionne **tout son contenu** et glisse-le dans la page GitHub :
-   - les dossiers `functions` et `public`,
-   - les fichiers `package.json`, `README.md`, `MISE-EN-LIGNE.md`, `schema.sql`.
+1. Dézippe `anatole-projection.zip` et ouvre le dossier.
+2. Dans ton dépôt GitHub `anatole-projection` : **Add file** > **Upload files**.
+3. Sélectionne **tout le contenu** du dossier et glisse-le dans la page : les dossiers `functions`, `public`, `src` et les fichiers `wrangler.jsonc`, `package.json`, `README.md`, `MISE-EN-LIGNE.md`, `schema.sql`. Les fichiers déjà présents seront remplacés.
+4. **Commit changes**.
 
-   Glisse bien le contenu, pas le dossier `anatole-projection` lui-même.
-5. Clique sur le bouton vert **Commit changes**.
-6. Vérifie que `functions` et `public` apparaissent directement à la racine du dépôt.
+## 2. Indiquer l'identifiant de la base
 
-## 2. Créer la base de données (D1)
+1. Dans Cloudflare : **Storage & databases** > **D1** > `anatole-projection`. Copie le **Database ID** (une suite de lettres et de chiffres avec des tirets).
+2. Sur GitHub, ouvre le fichier `wrangler.jsonc`, clique sur le crayon (**Edit**).
+3. Remplace `COLLER-ICI-LE-DATABASE-ID` par l'identifiant copié, en gardant les guillemets autour.
+4. **Commit changes**.
 
-1. Dans Cloudflare, menu de gauche : **Storage & Databases** > **D1 SQL Database**.
-2. **Create Database**, nom : `anatole-projection`, puis **Create**.
+## 3. Créer le projet dans Cloudflare
 
-Rien d'autre à faire : les tables se créeront toutes seules.
+1. **Workers & Pages** > **Create application** > **From Git repository**.
+2. Choisis ton compte GitHub puis le dépôt `anatole-projection`. S'il n'apparaît pas, autorise Cloudflare à accéder à ce dépôt quand c'est proposé.
+3. Réglages :
+   - **Project name** : `anatole-projection`, exactement (il doit correspondre au nom dans `wrangler.jsonc`).
+   - **Build command** : laisser vide.
+   - **Deploy command** : `npx wrangler deploy` (la valeur proposée).
+4. **Deploy**, puis attends que le déploiement réussisse.
 
-## 3. Créer le stockage des vidéos (R2)
+La base et le stockage sont reliés automatiquement grâce à `wrangler.jsonc` : il n'y a rien à ajouter dans **Bindings**.
 
-1. Menu de gauche : **R2 Object Storage** > **Create bucket**.
-2. Nom : `anatole-videos`. Pour l'emplacement, tu peux choisir l'indice **Western Europe (WEUR)** pour garder les vidéos près de vos clients.
-3. **Create bucket**. Ne le rends pas public : la plateforme s'occupe de la diffusion.
+## 4. Ajouter les deux secrets
 
-## 4. Créer le site (Pages)
-
-1. Menu de gauche : **Workers & Pages** > **Create** > onglet **Pages** > **Import an existing Git repository** (ou **Connect to Git**).
-2. Choisis le dépôt `anatole-projection`.
-   - S'il n'apparaît pas, clique sur le lien pour configurer l'accès GitHub, et ajoute ce dépôt aux dépôts autorisés pour Cloudflare.
-3. **Project name** : `anatole-projection`. C'est lui qui donne l'adresse `anatole-projection.pages.dev`. Si le nom est déjà pris, Cloudflare ajoutera un suffixe.
-4. Réglages de build :
-   - **Framework preset** : None
-   - **Build command** : laisser vide
-   - **Build output directory** : `public`
-5. **Save and Deploy**. Le premier déploiement fonctionne, mais le site n'est pas encore relié à la base et au stockage : c'est l'étape suivante.
-
-## 5. Relier la base, le stockage et le mot de passe
-
-Dans le projet `anatole-projection` > **Settings** :
-
-**Bindings** > **Add** :
-
-| Type | Variable name | Valeur |
-|---|---|---|
-| D1 database | `DB` | `anatole-projection` |
-| R2 bucket | `MEDIA` | `anatole-videos` |
-
-**Variables and Secrets** > **Add**, avec le type **Secret** :
+Dans le projet > **Settings** > **Variables and Secrets** > **Add**, avec le type **Secret** :
 
 | Nom | Valeur |
 |---|---|
 | `ADMIN_PASSWORD` | le mot de passe du back-office, choisi par toi |
 | `SESSION_SECRET` | une longue suite de caractères aléatoires (40 ou plus), par exemple générée par ton gestionnaire de mots de passe |
 
-Les noms doivent être écrits exactement ainsi, en majuscules. Ne mets jamais ces valeurs dans une conversation ou un document.
+Les noms doivent être écrits exactement ainsi. Valide avec **Deploy** : la nouvelle version part tout de suite, et les déploiements suivants depuis GitHub gardent ces secrets.
 
-## 6. Relancer le déploiement
+## 5. Premier essai
 
-Les liaisons ne s'appliquent qu'aux nouveaux déploiements :
-
-1. Onglet **Deployments**.
-2. Sur le déploiement le plus récent, clique sur **⋯** > **Retry deployment**.
-3. Attends qu'il passe à **Success**.
-
-## 7. Premier essai
-
-1. Ouvre `https://anatole-projection.pages.dev/admin` et connecte-toi.
-2. Onglet **Réglages** : renseigne l'e-mail de contact (il active le bouton « Nous écrire » chez les clients) et vérifie la signature.
-3. Onglet **Vidéos** : glisse un showreel dans la page et attends la fin de l'envoi.
-4. Ouvre la vidéo, clique sur **Nouveau lien client**, remplis le client et le message, puis **Créer le lien**.
-5. Copie le lien et ouvre-le dans une **fenêtre de navigation privée** pour voir exactement ce que verra le client. Dans ta fenêtre habituelle, tu es reconnu comme studio : la page affiche « Aperçu studio » et ta visite n'est pas comptée.
+1. Sur la page du projet, repère son adresse en `.workers.dev` et ouvre-la en ajoutant `/admin` à la fin.
+2. Connecte-toi avec ton mot de passe.
+3. Onglet **Réglages** : renseigne l'e-mail de contact (il active le bouton « Nous écrire » chez les clients) et vérifie la signature.
+4. Onglet **Vidéos** : glisse un showreel dans la page et attends la fin de l'envoi.
+5. Ouvre la vidéo, **Nouveau lien client**, remplis le client et le message, puis **Créer le lien**.
+6. Ouvre le lien dans une **fenêtre de navigation privée** pour voir exactement ce que verra le client. Dans ta fenêtre habituelle, tu es reconnu comme studio : la page affiche « Aperçu studio » et ta visite n'est pas comptée.
 
 ---
 
@@ -99,15 +71,15 @@ Les liaisons ne s'appliquent qu'aux nouveaux déploiements :
 ## Coûts
 
 - **R2** : 10 Go de stockage gratuits par mois, puis 0,015 $ par Go et par mois, sans frais de bande passante, même si beaucoup de clients regardent.
-- **Pages, Functions et D1** : l'offre gratuite de Cloudflare suffit largement pour cet usage.
+- **Workers et D1** : l'offre gratuite de Cloudflare suffit largement pour cet usage.
 
 ## Plus tard, si tu veux
 
-- **Un nom de domaine** (par exemple `projection.studio-anatole.com`) : onglet **Custom domains** du projet. Les liens déjà envoyés en `.pages.dev` continueront de fonctionner.
-- **Changer le mot de passe** : modifie le secret `ADMIN_PASSWORD`, puis relance un déploiement. Toutes les sessions sont déconnectées.
+- **Un nom de domaine** (par exemple `projection.studio-anatole.com`) : **Settings** > **Domains & Routes** du projet. Les liens déjà envoyés en `.workers.dev` continueront de fonctionner.
+- **Changer le mot de passe** : modifie le secret `ADMIN_PASSWORD`. Toutes les sessions du back-office sont déconnectées.
 
 ## En cas de souci
 
-- **« Configuration incomplète »** sur le back-office : une liaison (`DB`, `MEDIA`) ou un secret manque, ou le déploiement n'a pas été relancé après l'étape 5.
-- **Le site ne change pas après un dépôt sur GitHub** : onglet **Deployments**, le plus récent doit dater de maintenant et être en **Success**.
+- **Le déploiement échoue** : ouvre-le dans **Deployments** et regarde les dernières lignes du journal. Les causes les plus fréquentes : le nom du projet n'est pas exactement `anatole-projection`, l'identifiant de la base n'a pas été collé dans `wrangler.jsonc`, ou le bucket ne s'appelle pas exactement `anatole-videos`.
+- **« Configuration incomplète »** sur le back-office : un des deux secrets manque, ou son nom est mal écrit.
 - **L'envoi d'une vidéo échoue** : bouton **Réessayer** sur la carte. Garde l'onglet ouvert pendant l'envoi.

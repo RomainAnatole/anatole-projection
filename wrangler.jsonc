@@ -1,0 +1,26 @@
+{
+  // Anatole Studio · salle de projection (Cloudflare Workers)
+  "name": "anatole-projection",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/v/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "anatole-projection",
+      // Remplacer par le « Database ID » affiché sur la page de la base dans Cloudflare (D1)
+      "database_id": "COLLER-ICI-LE-DATABASE-ID"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "anatole-videos"
+    }
+  ],
+  "observability": { "enabled": true }
+}

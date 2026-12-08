@@ -1,9 +1,11 @@
 {
   "name": "anatole-projection",
   "version": "1.0.0",
-  "description": "Anatole Studio · salle de projection privée (Cloudflare Pages + D1 + R2)",
+  "description": "Anatole Studio · salle de projection privée (Cloudflare Workers + D1 + R2)",
   "scripts": {
-    "dev": "wrangler pages dev public --d1 DB=anatole-projection --r2 MEDIA=anatole-videos --compatibility-date=2025-11-01 --port 8788"
+    "dev": "wrangler dev --port 8788",
+    "dev:pages": "wrangler pages dev public --d1 DB=anatole-projection --r2 MEDIA=anatole-videos --compatibility-date=2025-11-01 --port 8788",
+    "deploy": "wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "^4.171.1"

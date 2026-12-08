@@ -11,18 +11,22 @@ Le guide pas à pas de mise en ligne est dans [MISE-EN-LIGNE.md](MISE-EN-LIGNE.m
 
 ## Architecture
 
-Tout tourne sur Cloudflare, dans un seul projet :
+Tout tourne sur Cloudflare, dans un seul projet **Workers** (déployé depuis GitHub) :
 
 | Élément | Service | Rôle |
 |---|---|---|
-| Site | Cloudflare Pages | Page client, back-office, fichiers statiques (`public/`) |
-| API | Pages Functions | Connexion, vidéos, envoi, liens, lecture en streaming, suivi (`functions/`) |
+| Site | Workers (fichiers statiques) | Page client, back-office, fichiers du dossier `public/` |
+| API | Worker (`src/worker.js`) | Connexion, vidéos, envoi, liens, lecture en streaming, suivi (code dans `functions/`) |
 | `DB` | D1 (SQLite) | Vidéos, liens, visionnages, réglages |
 | `MEDIA` | R2 | Fichiers vidéo et vignettes (pas de frais de bande passante) |
+
+La configuration (nom, base, stockage) est dans `wrangler.jsonc` : Cloudflare la lit à chaque déploiement, il n'y a pas de liaison à créer dans le tableau de bord. Le même code fonctionne aussi tel quel en projet Pages (dossier `functions/`).
 
 Les tables se créent toutes seules au premier appel de l'API (détail dans `schema.sql`).
 
 ```
+wrangler.jsonc              configuration Cloudflare (nom, base D1, stockage R2, fichiers statiques)
+src/worker.js               point d'entrée : aiguille vers l'API, les liens clients ou les fichiers
 functions/api/[[path]].js   API complète (back-office + espace client)
 functions/v/[token].js      sert la page d'un lien client (+ aperçu pour les messageries)
 public/watch.html           page client
@@ -37,16 +41,18 @@ public/_headers             sécurité, non-indexation, cache
 schema.sql                  description des tables
 ```
 
-## Réglages Cloudflare (Pages > Settings)
+## Réglages Cloudflare
 
-| Nom | Type | Valeur |
-|---|---|---|
-| `DB` | Liaison D1 | la base `anatole-projection` |
-| `MEDIA` | Liaison R2 | le bucket `anatole-videos` |
-| `ADMIN_PASSWORD` | Secret | mot de passe du back-office |
-| `SESSION_SECRET` | Secret | longue chaîne aléatoire (40 caractères ou plus) |
+Dans `wrangler.jsonc` : `database_id` de la base D1 `anatole-projection`, et le bucket R2 `anatole-videos`.
 
-Réglages de build : aucun framework, aucune commande de build, dossier de sortie `public`.
+Dans le projet Workers > **Settings** > **Variables and Secrets** (type Secret) :
+
+| Nom | Valeur |
+|---|---|
+| `ADMIN_PASSWORD` | mot de passe du back-office |
+| `SESSION_SECRET` | longue chaîne aléatoire (40 caractères ou plus) |
+
+Déploiement : commande `npx wrangler deploy` (celle proposée par défaut), pas de commande de build.
 
 ## Développement local
 

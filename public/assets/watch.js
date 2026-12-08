@@ -312,6 +312,8 @@
 
     function play() {
       if (!started) { started = true; cls('is-idle', false); cls('is-waiting', true); }
+      // Le gros bouton disparaît : on rend le focus au lecteur pour que la barre d'espace marche
+      if (document.activeElement && document.activeElement.closest('.p-big, .p-replay')) root.focus({ preventScroll: true });
       const p = video.play();
       if (p && p.catch) p.catch(() => { cls('is-waiting', false); cls('is-paused', true); });
     }

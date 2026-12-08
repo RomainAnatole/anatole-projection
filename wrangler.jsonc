@@ -13,7 +13,7 @@
       "binding": "DB",
       "database_name": "anatole-projection",
       // Remplacer par le « Database ID » affiché sur la page de la base dans Cloudflare (D1)
-      "database_id": "COLLER-ICI-LE-DATABASE-ID"
+      "database_id": "b7a2e112-1586-4aff-817e-220bf18f6157"
     }
   ],
   "r2_buckets": [

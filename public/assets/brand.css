@@ -1,0 +1,120 @@
+/* Anatole Studio · base commune (page client et back-office)
+   Police : GT Walsheim Pro si elle est installée sur la machine, sinon Albert Sans (libre, très proche). */
+
+@font-face { font-family: 'Albert Sans'; font-weight: 400; font-display: swap; src: url('/assets/fonts/albert-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Albert Sans'; font-weight: 500; font-display: swap; src: url('/assets/fonts/albert-sans-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Albert Sans'; font-weight: 600; font-display: swap; src: url('/assets/fonts/albert-sans-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Albert Sans'; font-weight: 700; font-display: swap; src: url('/assets/fonts/albert-sans-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Albert Sans'; font-weight: 800; font-display: swap; src: url('/assets/fonts/albert-sans-latin-800-normal.woff2') format('woff2'); }
+
+:root {
+  --red: #fd4540;
+  --red-hover: #ff5f5a;
+  --red-deep: #d92f2a;
+  --navy: #16172e;
+  --navy-2: #1e2040;
+  --black: #000;
+  --ink: #08080b;
+  --panel: #111217;
+  --panel-2: #181a21;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --text: #fff;
+  --muted: rgba(255, 255, 255, 0.62);
+  --faint: rgba(255, 255, 255, 0.38);
+  --ok: #3ddc97;
+  --warn: #ffb547;
+  --font: 'GT Walsheim Pro', 'Albert Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius: 4px;
+  --radius-lg: 10px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--black);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+img, svg, video { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+::selection { background: var(--red); color: #fff; }
+
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.eyebrow b, .eyebrow strong { color: var(--text); font-weight: 600; }
+.display {
+  margin: 0;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.98;
+}
+
+/* Boutons façon site Anatole : rectangles nets, capitales, petite flèche */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 12px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s var(--ease);
+}
+.btn:active { transform: translateY(1px); }
+.btn .arrow { transition: transform 0.25s var(--ease); }
+.btn:hover .arrow { transform: translateX(3px); }
+.btn-red { background: var(--red); color: #fff; }
+.btn-red:hover { background: var(--red-hover); }
+.btn-light { background: #fff; color: #000; }
+.btn-light:hover { background: #e9e9ee; }
+.btn-ghost { background: transparent; color: #fff; border-color: var(--line-strong); }
+.btn-ghost:hover { border-color: #fff; }
+.btn-danger { background: transparent; color: #ff8a86; border-color: rgba(253, 69, 64, 0.4); }
+.btn-danger:hover { background: rgba(253, 69, 64, 0.12); border-color: var(--red); color: #fff; }
+.btn[disabled] { opacity: 0.45; pointer-events: none; }
+.btn svg { width: 16px; height: 16px; flex: none; }
+
+/* Égaliseur : indicateur de chargement aux couleurs du studio */
+.eq { display: inline-flex; align-items: flex-end; gap: 4px; height: 28px; }
+.eq span {
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--red);
+  transform-origin: bottom;
+  animation: eq 1s ease-in-out infinite;
+}
+.eq span:nth-child(2) { animation-delay: -0.8s; }
+.eq span:nth-child(3) { animation-delay: -0.45s; background: #fff; }
+.eq span:nth-child(4) { animation-delay: -0.65s; }
+.eq span:nth-child(5) { animation-delay: -0.2s; }
+@keyframes eq { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

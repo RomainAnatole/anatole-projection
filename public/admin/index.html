@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#000000">
+  <title>Espace studio · Salle de projection Anatole</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/brand.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <!-- Connexion -->
+  <section id="login" class="login" hidden>
+    <form class="login-card" id="loginForm" autocomplete="on">
+      <img src="/assets/logo.svg" alt="Anatole Studio" class="login-logo">
+      <p class="eyebrow">Salle de projection</p>
+      <h1 class="display">Espace studio</h1>
+      <label class="field">
+        <span>Mot de passe</span>
+        <input type="password" name="password" id="password" autocomplete="current-password" required>
+      </label>
+      <p class="login-error" id="loginError" role="alert"></p>
+      <button class="btn btn-red" type="submit">Se connecter <span class="arrow">→</span></button>
+    </form>
+  </section>
+
+  <!-- Application -->
+  <div id="shell" class="shell" hidden>
+    <header class="adm-top">
+      <a class="adm-brand" href="#/">
+        <img src="/assets/icon.svg" alt="">
+        <span><b>Anatole Studio</b><small>Salle de projection</small></span>
+      </a>
+      <nav class="adm-tabs" id="tabs">
+        <a href="#/" data-tab="videos">Vidéos</a>
+        <a href="#/activite" data-tab="activity">Activité</a>
+        <a href="#/reglages" data-tab="settings">Réglages</a>
+      </nav>
+      <button class="adm-logout" id="logout" type="button">Déconnexion</button>
+    </header>
+    <main id="view" class="adm-main"></main>
+  </div>
+
+  <div id="dropVeil" class="drop-veil" hidden><div><p class="eyebrow">Déposer</p><p class="display">Lâchez vos vidéos ici</p></div></div>
+  <div id="modal" class="modal" hidden></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <input type="file" id="filePick" accept="video/*,.mp4,.mov,.m4v,.webm" multiple hidden>
+  <input type="file" id="posterPick" accept="image/jpeg,image/png,image/webp" hidden>
+
+  <script src="/admin/admin.js" defer></script>
+</body>
+</html>
